@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
+import { cssColor } from '../context/ThemeContext';
 import { Medal, Award, CheckCircle2, X } from 'lucide-react';
 
 interface BadgeCelebrationModalProps {
@@ -21,14 +22,14 @@ export const BadgeCelebrationModal: React.FC<BadgeCelebrationModalProps> = ({
         confetti({
           particleCount: 120,
           spread: 80,
-          colors: ['#ff9447', '#c8f135', '#ffffff'],
+          colors: [cssColor('--c-amber-400'), cssColor('--c-sky-400'), cssColor('--c-white')],
           origin: { y: 0.5 },
         });
       } else {
         confetti({
           particleCount: 80,
           spread: 60,
-          colors: ['#cdd1ce', '#c8f135', '#ffffff'],
+          colors: [cssColor('--c-slate-200'), cssColor('--c-sky-400'), cssColor('--c-white')],
           origin: { y: 0.6 },
         });
       }

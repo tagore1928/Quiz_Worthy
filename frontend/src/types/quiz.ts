@@ -1,9 +1,14 @@
+export type Difficulty = 'Easy' | 'Medium' | 'Hard';
+
 export interface QuizQuestion {
   id: number;
   question: string;
   options: string[];
   correctAnswer: string;
   explanation: string;
+  // Present on daily challenge and interview questions
+  difficulty?: Difficulty;
+  topic?: string;
 }
 
 export interface QuizResponse {

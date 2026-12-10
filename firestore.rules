@@ -97,6 +97,57 @@ service cloud.firestore {
       match /activity/{activityId} {
         allow read, write: if isOwner(userId);
       }
+
+      // Private per-user documents. "bookmarks" holds at most 10 saved questions.
+      match /private/{docId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && (docId != 'bookmarks' || (
+                request.resource.data.keys().hasOnly(['items', 'updatedAt'])
+                && request.resource.data.items is list
+                && request.resource.data.items.size() <= 10));
+      }
+    }
+
+    // --- Daily Challenge ---
+    // One document per IST date, created by whoever plays first that day and
+    // then shared by everyone. Never edited afterwards (except by admins).
+    match /daily_challenges/{dateKey} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasOnly(['dateKey', 'topic', 'subtopic', 'questions', 'createdAt', 'createdBy'])
+        && request.resource.data.dateKey == dateKey
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.topic is string
+        && request.resource.data.subtopic is string
+        && request.resource.data.questions is list
+        && request.resource.data.questions.size() == 10;
+      allow update, delete: if isAdmin();
+
+      // One attempt per user per day. Starting creates the result (status
+      // "started"); finishing updates it once to "completed" with the score.
+      // Leaving early leaves it as "started", so the challenge can't be retaken
+      // after seeing the questions.
+      match /results/{userId} {
+        allow read: if isAuthenticated();
+        allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'collegeName', 'status', 'startedAt'])
+          && request.resource.data.uid == userId
+          && request.resource.data.status == 'started';
+        allow update: if isOwner(userId)
+          && resource.data.status == 'started'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'score', 'correct', 'timeMs', 'completedAt'])
+          && request.resource.data.status == 'completed'
+          && request.resource.data.score is int
+          && request.resource.data.score >= 0
+          && request.resource.data.score <= 100
+          && request.resource.data.correct is int
+          && request.resource.data.correct >= 0
+          && request.resource.data.correct <= 10
+          && request.resource.data.timeMs is int
+          && request.resource.data.timeMs >= 0;
+        allow delete: if isAdmin();
+      }
     }
 
     // --- Colleges Collection ---

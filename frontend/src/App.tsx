@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { BookmarksProvider } from './context/BookmarksContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { GoogleOnboardingModal } from './components/GoogleOnboardingModal';
@@ -20,6 +22,11 @@ import { AboutUs } from './pages/AboutUs';
 import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { TermsOfService } from './pages/TermsOfService';
 import { QuizArena } from './pages/QuizArena';
+import { DailyChallenge } from './pages/DailyChallenge';
+import { DailyPlay } from './pages/DailyPlay';
+import { Interview } from './pages/Interview';
+import { InterviewPlay } from './pages/InterviewPlay';
+import { Bookmarks } from './pages/Bookmarks';
 
 // Reset scroll position on every route change (in-page #hash links excepted).
 const ScrollToTop: React.FC = () => {
@@ -77,7 +84,9 @@ const RootRoute: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
+    <ThemeProvider>
     <AuthProvider>
+    <BookmarksProvider>
       <Router>
         <ScrollToTop />
         <Backdrop />
@@ -144,6 +153,17 @@ export const App: React.FC = () => {
                   }
                 />
 
+                {['/daily', '/daily/play', '/interview', '/interview/play', '/bookmarks'].map((path) => {
+                  const page: Record<string, React.ReactNode> = {
+                    '/daily': <DailyChallenge />,
+                    '/daily/play': <DailyPlay />,
+                    '/interview': <Interview />,
+                    '/interview/play': <InterviewPlay />,
+                    '/bookmarks': <Bookmarks />,
+                  };
+                  return <Route key={path} path={path} element={<ProtectedRoute>{page[path]}</ProtectedRoute>} />;
+                })}
+
                 {/* Footer Info Pages */}
                 <Route path="/about" element={<AboutUs />} />
                 <Route path="/privacy" element={<PrivacyPolicy />} />
@@ -161,7 +181,9 @@ export const App: React.FC = () => {
           <GoogleOnboardingModal />
         </div>
       </Router>
+    </BookmarksProvider>
     </AuthProvider>
+    </ThemeProvider>
   );
 };
 

@@ -56,7 +56,7 @@ export const Backdrop: React.FC = () => {
       {/* Soft glow in the top-right corner */}
       <div
         className="absolute -right-40 -top-52 w-[760px] h-[620px]"
-        style={{ background: 'radial-gradient(closest-side, rgba(200,241,53,0.13), transparent)' }}
+        style={{ background: 'radial-gradient(closest-side, rgb(var(--c-glow) / 0.13), transparent)' }}
       />
 
       {/* Circuit traces */}
@@ -70,14 +70,14 @@ export const Backdrop: React.FC = () => {
             key={i}
             d={t.d}
             fill="none"
-            stroke="#c8f135"
+            style={{ stroke: 'rgb(var(--c-sky-400))' }}
             strokeOpacity={t.bright ? 0.32 : 0.1}
             strokeWidth={t.bright ? 1.3 : 1}
             strokeLinejoin="round"
           />
         ))}
         {traces.map((t, i) => (
-          <g key={`pads-${i}`} fill="#070908" stroke="#c8f135" strokeOpacity={t.bright ? 0.6 : 0.25}>
+          <g key={`pads-${i}`} style={{ fill: 'rgb(var(--c-ink))', stroke: 'rgb(var(--c-sky-400))' }} strokeOpacity={t.bright ? 0.6 : 0.25}>
             <circle cx={t.end[0]} cy={t.end[1]} r={3.2} />
             {t.bright && <circle cx={t.start[0]} cy={t.start[1]} r={2.4} />}
           </g>
@@ -85,7 +85,7 @@ export const Backdrop: React.FC = () => {
       </svg>
 
       {/* Fade towards the bottom so long pages stay calm */}
-      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, transparent 30%, #070908 95%)' }} />
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, transparent 30%, rgb(var(--c-ink)) 95%)' }} />
 
       {/* Film grain */}
       <div

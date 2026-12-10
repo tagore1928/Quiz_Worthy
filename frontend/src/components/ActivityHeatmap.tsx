@@ -141,7 +141,7 @@ export const ActivityHeatmap: React.FC = () => {
 
           <div className="meter-track">
             <div
-              className="h-full rounded-[2px] bg-amber-400 shadow-[0_0_12px_rgba(255,148,71,0.5)] transition-all duration-500"
+              className="h-full rounded-[2px] bg-amber-400 shadow-[0_0_12px_rgb(var(--c-amber-400)/0.5)] transition-all duration-500"
               style={{ width: `${goldProgressPercent}%` }}
             />
           </div>
@@ -181,7 +181,7 @@ export const ActivityHeatmap: React.FC = () => {
                       title={`${day.displayDate}: ${active ? 'Active (Quiz/To-Do Completed)' : 'No activity'}`}
                       className={`w-3 h-3 rounded-[2px] transition-colors duration-150 cursor-pointer ${
                         active
-                          ? 'bg-sky-400 shadow-[0_0_6px_rgba(200,241,53,0.45)]'
+                          ? 'bg-sky-400 shadow-[0_0_6px_rgb(var(--c-glow)/0.45)]'
                           : 'bg-white/[0.04] hover:bg-white/15'
                       }`}
                     />

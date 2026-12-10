@@ -5,6 +5,9 @@ import { useAuth } from '../context/AuthContext';
 import { QuizQuestion, QuizResponse } from '../types/quiz';
 import { Loader } from '../components/Loader';
 import { recordQuizResult } from '../utils/progress';
+import { cssColor } from '../context/ThemeContext';
+import { BookmarkButton } from '../components/BookmarkButton';
+import { ShareResult } from '../components/ShareResult';
 import { 
   ArrowLeft, 
   CheckCircle2, 
@@ -157,7 +160,7 @@ export const QuizArena: React.FC = () => {
       confetti({
         particleCount: 80,
         spread: 60,
-        colors: ['#c8f135', '#ffffff', '#ff9447'],
+        colors: [cssColor('--c-sky-400'), cssColor('--c-white'), cssColor('--c-amber-400')],
         origin: { y: 0.6 },
       });
     } catch (e) {
@@ -270,6 +273,9 @@ export const QuizArena: React.FC = () => {
 
       {/* Main Question Card */}
       <div key={currentIndex} className="clean-glass-card p-6 sm:p-8 space-y-6 animate-fade-in">
+        <div className="flex justify-end -mb-3">
+          <BookmarkButton question={currentQ} topic={decodedTopic} compact />
+        </div>
         <h2 className="text-lg sm:text-xl font-medium text-white leading-relaxed whitespace-pre-line">
           {currentQ.question}
         </h2>
@@ -384,8 +390,8 @@ export const QuizArena: React.FC = () => {
 
       {/* Summary Completion Modal */}
       {quizFinished && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-md auth-glass-card p-8 text-center space-y-6">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-fade-in overflow-y-auto">
+          <div className="w-full max-w-md auth-glass-card p-8 text-center space-y-6 my-auto">
             <div className="inline-flex p-3 rounded-lg border border-sky-400/30 text-sky-400">
               <Trophy className="w-8 h-8" />
             </div>
@@ -424,6 +430,17 @@ export const QuizArena: React.FC = () => {
                 </span>
               </div>
             </div>
+
+            <ShareResult
+              data={{
+                mode: `${decodedTopic} quiz`,
+                subtitle: decodedTopic,
+                score: `${score}/100`,
+                detail: getLevelLabel(newLevel),
+                name: userProfile?.name || '',
+              }}
+              message={`I scored ${score}/100 on a ${decodedTopic} interview quiz on Quiz Worthy.`}
+            />
 
             {savingProgress && (
               <div className="text-xs text-slate-400 flex items-center justify-center gap-2">

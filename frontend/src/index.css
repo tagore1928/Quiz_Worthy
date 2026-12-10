@@ -3,17 +3,229 @@
 @tailwind utilities;
 
 @layer base {
+  /* Generated theme palettes: each colour is "R G B" so Tailwind can apply opacity. */
+
+  :root,
+  :root[data-theme="lime"] {
+    --c-slate-50: 243 244 243;
+    --c-slate-100: 230 232 230;
+    --c-slate-200: 205 209 206;
+    --c-slate-300: 168 174 169;
+    --c-slate-400: 128 135 129;
+    --c-slate-500: 95 102 97;
+    --c-slate-600: 69 75 71;
+    --c-slate-700: 47 52 49;
+    --c-slate-800: 30 34 32;
+    --c-slate-900: 19 22 20;
+    --c-slate-950: 10 12 11;
+    --c-sky-50: 249 255 230;
+    --c-sky-100: 240 255 196;
+    --c-sky-200: 227 253 143;
+    --c-sky-300: 213 247 90;
+    --c-sky-400: 200 241 53;
+    --c-sky-500: 172 214 23;
+    --c-sky-600: 134 168 12;
+    --c-sky-700: 102 128 14;
+    --c-sky-800: 81 101 18;
+    --c-sky-900: 67 85 20;
+    --c-sky-950: 35 47 4;
+    --c-amber-50: 255 246 237;
+    --c-amber-100: 255 234 212;
+    --c-amber-200: 255 209 168;
+    --c-amber-300: 255 176 112;
+    --c-amber-400: 255 148 71;
+    --c-amber-500: 251 122 31;
+    --c-amber-600: 224 95 15;
+    --c-amber-700: 185 71 15;
+    --c-amber-800: 147 57 20;
+    --c-amber-900: 119 49 20;
+    --c-amber-950: 64 22 8;
+    --c-emerald-50: 236 253 245;
+    --c-emerald-100: 209 250 229;
+    --c-emerald-200: 167 243 208;
+    --c-emerald-300: 110 231 183;
+    --c-emerald-400: 52 211 153;
+    --c-emerald-500: 16 185 129;
+    --c-emerald-600: 5 150 105;
+    --c-emerald-700: 4 120 87;
+    --c-emerald-800: 6 95 70;
+    --c-emerald-900: 6 78 59;
+    --c-emerald-950: 2 44 34;
+    --c-rose-50: 255 241 242;
+    --c-rose-100: 255 228 230;
+    --c-rose-200: 254 205 211;
+    --c-rose-300: 253 164 175;
+    --c-rose-400: 251 113 133;
+    --c-rose-500: 244 63 94;
+    --c-rose-600: 225 29 72;
+    --c-rose-700: 190 18 60;
+    --c-rose-800: 159 18 57;
+    --c-rose-900: 136 19 55;
+    --c-rose-950: 76 5 25;
+    --c-white: 255 255 255;
+    --c-ink: 7 9 8;
+    --c-panel: 13 16 15;
+    --c-field: 10 12 11;
+    --c-glow: 200 241 53;
+  }
+
+  :root[data-theme="dark"] {
+    --c-slate-50: 247 247 247;
+    --c-slate-100: 236 236 236;
+    --c-slate-200: 212 212 212;
+    --c-slate-300: 176 176 176;
+    --c-slate-400: 138 138 138;
+    --c-slate-500: 102 102 102;
+    --c-slate-600: 74 74 74;
+    --c-slate-700: 51 51 51;
+    --c-slate-800: 34 34 34;
+    --c-slate-900: 20 20 20;
+    --c-slate-950: 10 10 10;
+    --c-sky-50: 255 255 255;
+    --c-sky-100: 255 255 255;
+    --c-sky-200: 250 250 250;
+    --c-sky-300: 245 245 245;
+    --c-sky-400: 236 236 236;
+    --c-sky-500: 212 212 212;
+    --c-sky-600: 163 163 163;
+    --c-sky-700: 115 115 115;
+    --c-sky-800: 82 82 82;
+    --c-sky-900: 64 64 64;
+    --c-sky-950: 38 38 38;
+    --c-amber-50: 255 246 237;
+    --c-amber-100: 255 234 212;
+    --c-amber-200: 255 209 168;
+    --c-amber-300: 255 176 112;
+    --c-amber-400: 255 148 71;
+    --c-amber-500: 251 122 31;
+    --c-amber-600: 224 95 15;
+    --c-amber-700: 185 71 15;
+    --c-amber-800: 147 57 20;
+    --c-amber-900: 119 49 20;
+    --c-amber-950: 64 22 8;
+    --c-emerald-50: 236 253 245;
+    --c-emerald-100: 209 250 229;
+    --c-emerald-200: 167 243 208;
+    --c-emerald-300: 110 231 183;
+    --c-emerald-400: 52 211 153;
+    --c-emerald-500: 16 185 129;
+    --c-emerald-600: 5 150 105;
+    --c-emerald-700: 4 120 87;
+    --c-emerald-800: 6 95 70;
+    --c-emerald-900: 6 78 59;
+    --c-emerald-950: 2 44 34;
+    --c-rose-50: 255 241 242;
+    --c-rose-100: 255 228 230;
+    --c-rose-200: 254 205 211;
+    --c-rose-300: 253 164 175;
+    --c-rose-400: 251 113 133;
+    --c-rose-500: 244 63 94;
+    --c-rose-600: 225 29 72;
+    --c-rose-700: 190 18 60;
+    --c-rose-800: 159 18 57;
+    --c-rose-900: 136 19 55;
+    --c-rose-950: 76 5 25;
+    --c-white: 255 255 255;
+    --c-ink: 0 0 0;
+    --c-panel: 17 17 17;
+    --c-field: 10 10 10;
+    --c-glow: 236 236 236;
+  }
+
+  :root[data-theme="light"] {
+    --c-slate-50: 20 23 20;
+    --c-slate-100: 31 35 31;
+    --c-slate-200: 47 52 46;
+    --c-slate-300: 68 74 66;
+    --c-slate-400: 93 99 90;
+    --c-slate-500: 123 129 119;
+    --c-slate-600: 169 174 163;
+    --c-slate-700: 201 205 194;
+    --c-slate-800: 221 224 215;
+    --c-slate-900: 233 235 228;
+    --c-slate-950: 244 245 240;
+    --c-sky-50: 18 32 10;
+    --c-sky-100: 26 45 12;
+    --c-sky-200: 38 66 15;
+    --c-sky-300: 59 97 16;
+    --c-sky-400: 77 124 15;
+    --c-sky-500: 95 150 18;
+    --c-sky-600: 124 181 24;
+    --c-sky-700: 163 207 74;
+    --c-sky-800: 201 228 143;
+    --c-sky-900: 227 241 194;
+    --c-sky-950: 241 248 223;
+    --c-amber-50: 64 22 8;
+    --c-amber-100: 119 49 20;
+    --c-amber-200: 147 57 20;
+    --c-amber-300: 185 71 15;
+    --c-amber-400: 194 65 12;
+    --c-amber-500: 234 88 12;
+    --c-amber-600: 251 122 31;
+    --c-amber-700: 255 148 71;
+    --c-amber-800: 255 209 168;
+    --c-amber-900: 255 234 212;
+    --c-amber-950: 255 246 237;
+    --c-emerald-50: 2 44 34;
+    --c-emerald-100: 6 78 59;
+    --c-emerald-200: 6 95 70;
+    --c-emerald-300: 4 120 87;
+    --c-emerald-400: 5 150 105;
+    --c-emerald-500: 16 185 129;
+    --c-emerald-600: 52 211 153;
+    --c-emerald-700: 110 231 183;
+    --c-emerald-800: 167 243 208;
+    --c-emerald-900: 209 250 229;
+    --c-emerald-950: 236 253 245;
+    --c-rose-50: 76 5 25;
+    --c-rose-100: 136 19 55;
+    --c-rose-200: 159 18 57;
+    --c-rose-300: 190 18 60;
+    --c-rose-400: 225 29 72;
+    --c-rose-500: 244 63 94;
+    --c-rose-600: 251 113 133;
+    --c-rose-700: 253 164 175;
+    --c-rose-800: 254 205 211;
+    --c-rose-900: 255 228 230;
+    --c-rose-950: 255 241 242;
+    --c-white: 20 23 20;
+    --c-ink: 244 245 240;
+    --c-panel: 255 255 255;
+    --c-field: 255 255 255;
+    --c-glow: 77 124 15;
+  }
+
   :root {
     color-scheme: dark;
-    --ink: #070908;
-    --signal: #c8f135;
-    --hairline: rgba(255, 255, 255, 0.07);
-    --tick: rgba(255, 255, 255, 0.28);
+    --ink: rgb(var(--c-ink));
+    --signal: rgb(var(--c-sky-400));
+    --hairline: rgb(var(--c-white) / 0.07);
+    --tick: rgb(var(--c-white) / 0.28);
+    --card-shadow: rgba(0, 0, 0, 0.9);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --hairline: rgb(var(--c-white) / 0.1);
+    --tick: rgb(var(--c-white) / 0.35);
+    --card-shadow: rgba(20, 23, 20, 0.12);
+  }
+
+  /* Accessibility preferences (set from the Appearance menu) */
+  :root[data-text="large"] {
+    font-size: 112.5%;
+  }
+  :root[data-motion="reduce"] *,
+  :root[data-motion="reduce"] *::before,
+  :root[data-motion="reduce"] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 
   body {
     background-color: var(--ink);
-    color: #e6e8e6;
+    color: rgb(var(--c-slate-100));
     overflow-x: hidden;
     font-feature-settings: 'ss01', 'tnum';
   }
@@ -29,8 +241,8 @@
   }
 
   ::selection {
-    background: rgba(200, 241, 53, 0.85);
-    color: #070908;
+    background: rgb(var(--c-sky-400) / 0.85);
+    color: var(--ink);
   }
 
   :focus-visible {
@@ -46,17 +258,17 @@
     background: var(--ink);
   }
   ::-webkit-scrollbar-thumb {
-    background: #1e2220;
+    background: rgb(var(--c-slate-800));
     border: 2px solid var(--ink);
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #2f3431;
+    background: rgb(var(--c-slate-700));
   }
 
   select option {
-    background: #0d100f;
-    color: #e6e8e6;
+    background: rgb(var(--c-panel));
+    color: rgb(var(--c-slate-100));
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -79,7 +291,7 @@
     @apply relative backdrop-blur-xl;
     border: 1px solid var(--hairline);
     border-radius: 4px;
-    background-color: rgba(13, 16, 15, 0.95);
+    background-color: rgb(var(--c-panel) / 0.95);
     background-image:
       linear-gradient(var(--tick), var(--tick)), linear-gradient(var(--tick), var(--tick)),
       linear-gradient(var(--tick), var(--tick)), linear-gradient(var(--tick), var(--tick)),
@@ -94,50 +306,50 @@
     background-repeat: no-repeat;
     background-origin: border-box;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.04),
-      0 30px 80px -40px rgba(0, 0, 0, 0.9);
+      inset 0 1px 0 rgb(var(--c-white) / 0.04),
+      0 30px 80px -40px var(--card-shadow);
   }
 
   .clean-glass-card {
     @apply transition-colors duration-200;
     border: 1px solid var(--hairline);
     border-radius: 12px;
-    background-color: rgba(13, 16, 15, 0.96);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    background-color: rgb(var(--c-panel) / 0.96);
+    box-shadow: inset 0 1px 0 rgb(var(--c-white) / 0.03);
   }
 
   .clean-glass-card-hover:hover {
-    border-color: rgba(200, 241, 53, 0.28);
-    background-color: rgba(17, 21, 19, 0.98);
+    border-color: rgb(var(--c-sky-400) / 0.35);
+    background-color: rgb(var(--c-panel) / 0.98);
   }
 
   .clean-input {
     @apply w-full px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition-colors duration-150 focus:outline-none;
-    background: #0a0c0b;
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgb(var(--c-field));
+    border: 1px solid rgb(var(--c-white) / 0.12);
     border-radius: 8px;
   }
   .clean-input:hover {
-    border-color: rgba(255, 255, 255, 0.16);
+    border-color: rgb(var(--c-white) / 0.22);
   }
   .clean-input:focus {
-    border-color: rgba(200, 241, 53, 0.6);
-    box-shadow: 0 0 0 3px rgba(200, 241, 53, 0.1);
+    border-color: rgb(var(--c-sky-400) / 0.6);
+    box-shadow: 0 0 0 3px rgb(var(--c-sky-400) / 0.12);
   }
 
   .clean-button-primary {
     @apply w-full py-2.5 px-4 text-sm font-medium flex items-center justify-center gap-2 cursor-pointer transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed;
-    color: #070908;
+    color: var(--ink);
     background: var(--signal);
     border-radius: 8px;
     box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   }
   .clean-button-primary:not(:disabled):hover {
-    background: #d5f75a;
+    background: rgb(var(--c-sky-300));
     box-shadow:
       inset 0 -1px 0 rgba(0, 0, 0, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.35),
-      0 0 24px -6px rgba(200, 241, 53, 0.55);
+      0 0 24px -6px rgb(var(--c-glow) / 0.55);
   }
   .clean-button-primary:not(:disabled):active {
     transform: translateY(1px);
@@ -145,13 +357,13 @@
 
   .clean-button-secondary {
     @apply w-full py-2.5 px-4 text-sm font-medium text-slate-100 flex items-center justify-center gap-2.5 cursor-pointer transition-colors duration-150;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgb(var(--c-white) / 0.03);
+    border: 1px solid rgb(var(--c-white) / 0.12);
     border-radius: 8px;
   }
   .clean-button-secondary:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.2);
+    background: rgb(var(--c-white) / 0.06);
+    border-color: rgb(var(--c-white) / 0.22);
   }
 
   .clean-badge {
@@ -168,24 +380,24 @@
     width: 6px;
     height: 6px;
     background: var(--signal);
-    box-shadow: 0 0 10px rgba(200, 241, 53, 0.7);
+    box-shadow: 0 0 10px rgb(var(--c-glow) / 0.7);
   }
 
   .meter-track {
     @apply w-full h-1.5 overflow-hidden;
-    background: rgba(255, 255, 255, 0.06);
+    background: rgb(var(--c-white) / 0.08);
     border-radius: 2px;
   }
   .meter-fill {
     @apply h-full transition-all duration-500;
     background: var(--signal);
     border-radius: 2px;
-    box-shadow: 0 0 12px rgba(200, 241, 53, 0.5);
+    box-shadow: 0 0 12px rgb(var(--c-glow) / 0.5);
   }
 
   .stat-chip {
     @apply inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-xs text-slate-200;
-    background: rgba(255, 255, 255, 0.03);
+    background: rgb(var(--c-white) / 0.03);
     border: 1px solid var(--hairline);
     border-radius: 6px;
   }

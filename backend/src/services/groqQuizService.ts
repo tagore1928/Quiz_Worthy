@@ -1,12 +1,17 @@
 import Groq from 'groq-sdk';
 import { OFFLINE_QUESTION_BANK } from '../data/offlineQuestionBank';
 
+export type Difficulty = 'Easy' | 'Medium' | 'Hard';
+
 export interface QuizQuestion {
   id: number;
   question: string;
   options: string[];
   correctAnswer: string;
   explanation: string;
+  // Present on daily challenge and interview questions
+  difficulty?: Difficulty;
+  topic?: string;
 }
 
 export interface QuizResponse {
@@ -31,7 +36,7 @@ const getModels = (): string[] => {
   return configured.length ? configured : DEFAULT_MODELS;
 };
 
-const shuffle = <T>(items: T[]): T[] => {
+export const shuffle = <T>(items: T[]): T[] => {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -40,7 +45,7 @@ const shuffle = <T>(items: T[]): T[] => {
   return copy;
 };
 
-const findBankTopic = (topic: string): string | undefined => {
+export const findBankTopic = (topic: string): string | undefined => {
   const wanted = topic.trim().toLowerCase();
   return Object.keys(OFFLINE_QUESTION_BANK).find((t) => t.toLowerCase() === wanted);
 };
@@ -75,6 +80,8 @@ const stripCodeFences = (text: string): string => text.replace(/```[\w+-]*\n?/g,
 // Keeps only well-formed questions: 4 distinct non-empty options and a correct
 // answer that exactly matches one of them. Options are shuffled because models
 // tend to put the correct answer first.
+const DIFFICULTIES: Difficulty[] = ['Easy', 'Medium', 'Hard'];
+
 const sanitizeQuestions = (raw: unknown): QuizQuestion[] => {
   if (!Array.isArray(raw)) return [];
   const valid: QuizQuestion[] = [];
@@ -93,6 +100,8 @@ const sanitizeQuestions = (raw: unknown): QuizQuestion[] => {
     if (!question || options.length !== 4 || new Set(options).size !== 4 || !options.includes(correctAnswer)) {
       continue;
     }
+    const difficulty = DIFFICULTIES.find((d) => d.toLowerCase() === String(q?.difficulty || '').trim().toLowerCase());
+    const topic = typeof q?.topic === 'string' && q.topic.trim() ? q.topic.trim() : undefined;
     valid.push({
       id: valid.length + 1,
       question,
@@ -102,20 +111,74 @@ const sanitizeQuestions = (raw: unknown): QuizQuestion[] => {
         typeof q?.explanation === 'string' && q.explanation.trim()
           ? q.explanation.trim()
           : 'Refer to fundamental computer science principles for details.',
+      ...(difficulty ? { difficulty } : {}),
+      ...(topic ? { topic } : {}),
     });
   }
   return valid;
 };
 
-export const generateQuizQuestions = async (topic: string, level: number): Promise<QuizResponse> => {
+const hasApiKey = (): boolean => {
   const apiKey = process.env.GROQ_API_KEY;
+  return !!apiKey && apiKey !== 'your_groq_api_key' && apiKey.trim() !== '';
+};
 
-  if (!apiKey || apiKey === 'your_groq_api_key' || apiKey.trim() === '') {
-    console.warn(`[GroqQuizService] No valid GROQ_API_KEY found. Serving offline questions for "${topic}".`);
-    return offlineResponse(topic, level);
+const QUESTION_RULES = `Ensure:
+- "options" contains 4 distinct choices.
+- "correctIndex" is the 0-based index (0-3) of the single correct option.
+- "explanation" gives clear technical reasoning in 1-2 sentences.
+- Questions are factually accurate and unambiguous.
+- Use plain text only, no Markdown. If a question includes code, put it on its own lines without code fences.`;
+
+// Asks each configured model in turn for `count` questions and returns the first
+// set that passes validation, or null if every model fails. `accept` can reject
+// sets that are valid JSON but miss mode-specific requirements.
+export const requestQuestions = async (
+  systemPrompt: string,
+  userPrompt: string,
+  count: number,
+  label: string,
+  accept: (questions: QuizQuestion[]) => boolean = () => true
+): Promise<QuizQuestion[] | null> => {
+  if (!hasApiKey()) {
+    console.warn(`[GroqQuizService] No valid GROQ_API_KEY found (${label}).`);
+    return null;
   }
+  const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
-  const groq = new Groq({ apiKey });
+  for (const model of getModels()) {
+    try {
+      const completion = await groq.chat.completions.create({
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+        model,
+        response_format: { type: 'json_object' },
+        temperature: 0.7,
+        // gpt-oss models reason before answering; low effort keeps latency and token usage down
+        ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' as const } : {}),
+      });
+
+      const content = completion.choices[0]?.message?.content;
+      if (!content) {
+        console.warn(`[GroqQuizService] ${model} returned an empty response (${label}).`);
+        continue;
+      }
+
+      const questions = sanitizeQuestions(JSON.parse(content).questions).slice(0, count);
+      if (questions.length === count && accept(questions)) {
+        return questions.map((q, i) => ({ ...q, id: i + 1 }));
+      }
+      console.warn(`[GroqQuizService] ${model} returned ${questions.length}/${count} usable questions (${label}).`);
+    } catch (err: any) {
+      console.warn(`[GroqQuizService] ${model} failed (${label}):`, err?.message || err);
+    }
+  }
+  return null;
+};
+
+export const generateQuizQuestions = async (topic: string, level: number): Promise<QuizResponse> => {
   const levelText = level === 1 ? 'Easy' : level === 2 ? 'Medium' : 'Hard';
 
   const systemPrompt = `You are a Senior Computer Science Educator and technical interviewer. Generate exactly 10 multiple-choice questions for a quiz on the specified topic and difficulty level. Output STRICT JSON only.`;
@@ -134,44 +197,16 @@ Return ONLY a valid JSON object matching this schema:
   ]
 }
 
-Ensure:
-1. Exactly 10 questions in the array.
-2. "options" contains 4 distinct choices.
-3. "correctIndex" is the 0-based index (0-3) of the single correct option.
-4. "explanation" gives clear technical reasoning in 1-2 sentences.
-5. Questions are factually accurate and unambiguous.
-6. Use plain text only, no Markdown. If a question includes code, put it on its own lines without code fences.`;
+Exactly 10 questions in the array.
+${QUESTION_RULES}`;
 
-  for (const model of getModels()) {
-    try {
-      const completion = await groq.chat.completions.create({
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        model,
-        response_format: { type: 'json_object' },
-        temperature: 0.7,
-        // gpt-oss models reason before answering; low effort keeps latency and token usage down
-        ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' as const } : {}),
-      });
-
-      const content = completion.choices[0]?.message?.content;
-      if (!content) {
-        console.warn(`[GroqQuizService] ${model} returned an empty response.`);
-        continue;
-      }
-
-      const questions = sanitizeQuestions(JSON.parse(content).questions);
-      if (questions.length >= 10) {
-        return { topic, level, source: 'ai', questions: questions.slice(0, 10) };
-      }
-      console.warn(`[GroqQuizService] ${model} returned only ${questions.length} valid questions.`);
-    } catch (err: any) {
-      console.warn(`[GroqQuizService] ${model} failed:`, err?.message || err);
-    }
+  const questions = await requestQuestions(systemPrompt, userPrompt, 10, topic);
+  if (questions) {
+    return { topic, level, source: 'ai', questions };
   }
 
   console.warn(`[GroqQuizService] AI generation failed for all models. Serving offline questions for "${topic}".`);
   return offlineResponse(topic, level);
 };
+
+export { QUESTION_RULES };

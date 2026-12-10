@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { MAX_BOOKMARKS, useBookmarks } from '../context/BookmarksContext';
 import { DEFAULT_TOPIC_LEVELS, PREDEFINED_COLLEGES } from '../types/user';
 import { saveCustomCollege, useCollegeOptions } from '../utils/colleges';
 import { DailyTodoHUD } from '../components/DailyTodoHUD';
 import { ActivityHeatmap } from '../components/ActivityHeatmap';
+import { BookmarksList } from '../components/BookmarksList';
 import { db } from '../config/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 
@@ -31,6 +34,10 @@ import {
   Server,
   BrainCircuit,
   Trophy,
+  Bookmark,
+  ChevronDown,
+  ChevronUp,
+  ArrowUpRight,
 } from 'lucide-react';
 
 const TOPIC_ICONS: Record<string, any> = {
@@ -48,8 +55,10 @@ const TOPIC_ICONS: Record<string, any> = {
 
 export const Profile: React.FC = () => {
   const { userProfile, refreshUserProfile } = useAuth();
+  const { items: bookmarks } = useBookmarks();
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [showBookmarks, setShowBookmarks] = useState<boolean>(false);
   const [name, setName] = useState<string>(userProfile?.name || '');
   const [selectedCollege, setSelectedCollege] = useState<string>(userProfile?.collegeName || PREDEFINED_COLLEGES[0]);
   const [customCollege, setCustomCollege] = useState<string>('');
@@ -310,16 +319,28 @@ export const Profile: React.FC = () => {
           </div>
 
           {!isEditing && (
-            <button
-              onClick={() => {
-                setName(userProfile.name);
-                setSelectedCollege(userProfile.collegeName);
-                setIsEditing(true);
-              }}
-              className="px-3.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer self-start"
-            >
-              <Edit2 className="w-3.5 h-3.5 text-sky-400" /> Edit Profile
-            </button>
+            <div className="flex flex-wrap items-center gap-2 self-start">
+              <Link
+                to="/bookmarks"
+                className="px-3.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-medium transition flex items-center gap-1.5"
+              >
+                <Bookmark className="w-3.5 h-3.5 text-sky-400" />
+                <span>Bookmarks</span>
+                <span className="font-mono text-[11px] text-slate-400">
+                  ({bookmarks.length}/{MAX_BOOKMARKS})
+                </span>
+              </Link>
+              <button
+                onClick={() => {
+                  setName(userProfile.name);
+                  setSelectedCollege(userProfile.collegeName);
+                  setIsEditing(true);
+                }}
+                className="px-3.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <Edit2 className="w-3.5 h-3.5 text-sky-400" /> Edit Profile
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -356,6 +377,57 @@ export const Profile: React.FC = () => {
 
       {/* Activity Calendar Heatmap */}
       <ActivityHeatmap />
+
+      {/* Saved Bookmarks Viewer */}
+      <div className="clean-glass-card p-6 sm:p-8 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+              <Bookmark className="w-4 h-4 text-sky-400" /> Saved Bookmarks
+              <span className="font-mono text-xs text-slate-400 font-normal">
+                ({bookmarks.length} / {MAX_BOOKMARKS})
+              </span>
+            </h2>
+            <p className="text-xs text-slate-400">
+              Review tricky questions you bookmarked from quizzes, daily challenges, or interviews.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+            <button
+              type="button"
+              onClick={() => setShowBookmarks((prev) => !prev)}
+              aria-expanded={showBookmarks}
+              className="px-3.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-medium transition inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              {showBookmarks ? (
+                <>
+                  <ChevronUp className="w-3.5 h-3.5 text-sky-400" />
+                  <span>Hide Bookmarks</span>
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="w-3.5 h-3.5 text-sky-400" />
+                  <span>View Bookmarks</span>
+                </>
+              )}
+            </button>
+            <Link
+              to="/bookmarks"
+              className="px-3 py-1.5 rounded-lg border border-white/10 hover:border-white/25 text-slate-300 hover:text-white text-xs font-medium transition inline-flex items-center gap-1"
+            >
+              <span>Open full page</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-sky-400" />
+            </Link>
+          </div>
+        </div>
+
+        {showBookmarks && (
+          <div className="pt-2 border-t border-white/[0.06]">
+            <BookmarksList />
+          </div>
+        )}
+      </div>
 
       {/* Topic Mastery Level Grid */}
       <div className="clean-glass-card p-6 sm:p-8 space-y-6">

@@ -6,6 +6,8 @@ import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import { DEFAULT_TOPIC_LEVELS } from '../types/user';
 import { QuizAttempt } from '../types/quiz';
 import { getISTDateKey, shiftDateKey } from '../utils/dateUtils';
+import { DailyChallenge as DailyDoc, DailyResult, loadChallenge, loadMyResult } from '../utils/daily';
+import { MAX_BOOKMARKS, useBookmarks } from '../context/BookmarksContext';
 
 import {
   Zap,
@@ -26,6 +28,9 @@ import {
   Search,
   History,
   Target,
+  CalendarCheck,
+  Timer,
+  Bookmark,
 } from 'lucide-react';
 
 interface TopicCardItem {
@@ -76,6 +81,17 @@ export const Home: React.FC = () => {
   const [activeDays, setActiveDays] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<LevelFilter>('all');
   const [search, setSearch] = useState('');
+  const { items: bookmarks } = useBookmarks();
+  const [daily, setDaily] = useState<{ challenge: DailyDoc | null; mine: DailyResult | null } | null>(null);
+
+  // Today's daily challenge status for the Practice modes card
+  useEffect(() => {
+    if (!userProfile?.uid) return;
+    const today = getISTDateKey();
+    Promise.all([loadChallenge(today), loadMyResult(today, userProfile.uid)])
+      .then(([challenge, mine]) => setDaily({ challenge, mine }))
+      .catch((err) => console.error('Error loading daily status:', err));
+  }, [userProfile?.uid]);
 
   useEffect(() => {
     fetchCustomTopics();
@@ -253,8 +269,8 @@ export const Home: React.FC = () => {
                 <div key={d.key} className="flex-1 flex flex-col items-center gap-1.5" title={`${d.key}: ${d.active ? 'active' : 'no activity'}`}>
                   <span
                     className={`w-full h-6 rounded-[3px] ${
-                      d.active ? 'bg-sky-400 shadow-[0_0_10px_rgba(200,241,53,0.35)]' : 'bg-white/[0.05]'
-                    } ${d.isToday ? 'ring-1 ring-white/30 ring-offset-2 ring-offset-[#0d100f]' : ''}`}
+                      d.active ? 'bg-sky-400 shadow-[0_0_10px_rgb(var(--c-glow)/0.35)]' : 'bg-white/[0.05]'
+                    } ${d.isToday ? 'ring-1 ring-white/30 ring-offset-2 ring-offset-panel' : ''}`}
                   />
                   <span className={`font-mono text-[10px] ${d.isToday ? 'text-slate-200' : 'text-slate-600'}`}>{d.label}</span>
                 </div>
@@ -262,6 +278,66 @@ export const Home: React.FC = () => {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Practice modes */}
+      <section className="grid sm:grid-cols-3 gap-3">
+        <Link to="/daily" className="clean-glass-card clean-glass-card-hover p-5 flex flex-col gap-4 group">
+          <div className="flex items-center justify-between">
+            <span className="w-10 h-10 rounded-lg border border-white/[0.08] flex items-center justify-center text-sky-400">
+              <CalendarCheck className="w-[18px] h-[18px]" />
+            </span>
+            {daily?.mine?.status === 'completed' ? (
+              <span className="clean-badge bg-emerald-500/10 text-emerald-300 border-emerald-500/30">Done · {daily.mine.correct}/10</span>
+            ) : daily?.mine ? (
+              <span className="clean-badge bg-white/[0.03] text-slate-400 border-white/10">Attempted</span>
+            ) : (
+              <span className="clean-badge bg-sky-500/10 text-sky-300 border-sky-400/30">New today</span>
+            )}
+          </div>
+          <div className="space-y-1 flex-1">
+            <h3 className="text-base font-medium text-white">Daily challenge</h3>
+            <p className="text-[13px] text-slate-500 leading-relaxed">
+              {daily?.challenge
+                ? `Today: ${daily.challenge.topic} · ${daily.challenge.subtopic}. Same 10 questions for everyone.`
+                : 'Same 10 questions for everyone today, on one focused subtopic.'}
+            </p>
+          </div>
+          <span className="flex items-center gap-1 text-xs text-slate-400 group-hover:text-sky-400 transition-colors">
+            {daily?.mine ? "See today's leaderboard" : 'Play today'} <ArrowRight className="w-3.5 h-3.5" />
+          </span>
+        </Link>
+        <Link to="/interview" className="clean-glass-card clean-glass-card-hover p-5 flex flex-col gap-4 group">
+          <span className="w-10 h-10 rounded-lg border border-white/[0.08] flex items-center justify-center text-sky-400">
+            <Timer className="w-[18px] h-[18px]" />
+          </span>
+          <div className="space-y-1 flex-1">
+            <h3 className="text-base font-medium text-white">Timed interview</h3>
+            <p className="text-[13px] text-slate-500 leading-relaxed">15 mixed-topic questions in 15 minutes, with a weak-area report.</p>
+          </div>
+          <span className="flex items-center gap-1 text-xs text-slate-400 group-hover:text-sky-400 transition-colors">
+            Start a mock interview <ArrowRight className="w-3.5 h-3.5" />
+          </span>
+        </Link>
+        <Link to="/bookmarks" className="clean-glass-card clean-glass-card-hover p-5 flex flex-col gap-4 group">
+          <div className="flex items-center justify-between">
+            <span className="w-10 h-10 rounded-lg border border-white/[0.08] flex items-center justify-center text-sky-400">
+              <Bookmark className="w-[18px] h-[18px]" />
+            </span>
+            <span className="font-mono text-xs text-slate-500">
+              {bookmarks.length}/{MAX_BOOKMARKS}
+            </span>
+          </div>
+          <div className="space-y-1 flex-1">
+            <h3 className="text-base font-medium text-white">Bookmarks</h3>
+            <p className="text-[13px] text-slate-500 leading-relaxed">
+              {bookmarks.length ? 'Revise the tricky questions you saved.' : 'Save tricky questions while you practise.'}
+            </p>
+          </div>
+          <span className="flex items-center gap-1 text-xs text-slate-400 group-hover:text-sky-400 transition-colors">
+            Revise <ArrowRight className="w-3.5 h-3.5" />
+          </span>
+        </Link>
       </section>
 
       {/* Mastery + recent sessions */}
@@ -326,7 +402,8 @@ export const Home: React.FC = () => {
                   <div className="min-w-0">
                     <p className="text-sm text-slate-200 truncate">{a.topic}</p>
                     <p className="font-mono text-[11px] text-slate-500">
-                      {formatAttemptDate(a.timestamp)} · Lvl {a.previousLevel} → {a.newLevel}
+                      {formatAttemptDate(a.timestamp)}
+                      {a.newLevel ? ` · Lvl ${a.previousLevel} → ${a.newLevel}` : ' · mixed topics'}
                     </p>
                   </div>
                   <span

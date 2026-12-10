@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { cssColor, useTheme } from '../context/ThemeContext';
 import { db } from '../config/firebase';
 import { collection, getDocs, query, orderBy, limit } from 'firebase/firestore';
 import { QuizAttempt } from '../types/quiz';
@@ -22,6 +23,20 @@ import { BarChart3, TrendingUp, History, Shield, ChevronLeft, ChevronRight } fro
 
 export const Analytics: React.FC = () => {
   const { userProfile } = useAuth();
+  // Re-read chart colours whenever the theme changes
+  const { theme } = useTheme();
+  const chart = React.useMemo(
+    () => ({
+      accent: cssColor('--c-sky-400'),
+      label: cssColor('--c-slate-200'),
+      muted: cssColor('--c-slate-400'),
+      grid: cssColor('--c-white', 0.1),
+      tooltipBg: cssColor('--c-panel', 0.95),
+      tooltipBorder: cssColor('--c-white', 0.12),
+      tooltipText: cssColor('--c-white'),
+    }),
+    [theme]
+  );
 
   const [attempts, setAttempts] = useState<QuizAttempt[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -115,17 +130,17 @@ export const Analytics: React.FC = () => {
               <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
                 <defs>
                   <radialGradient id="radarDream">
-                    <stop offset="0%" stopColor="#c8f135" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#c8f135" stopOpacity={0.12} />
+                    <stop offset="0%" stopColor={chart.accent} stopOpacity={0.35} />
+                    <stop offset="100%" stopColor={chart.accent} stopOpacity={0.12} />
                   </radialGradient>
                 </defs>
-                <PolarGrid stroke="rgba(255,255,255,0.1)" />
-                <PolarAngleAxis dataKey="subject" tick={{ fill: '#cdd1ce', fontSize: 11, fontFamily: 'Geist Mono' }} />
-                <PolarRadiusAxis angle={30} domain={[0, 3]} tick={{ fill: '#9a93b8', fontSize: 10 }} />
+                <PolarGrid stroke={chart.grid} />
+                <PolarAngleAxis dataKey="subject" tick={{ fill: chart.label, fontSize: 11, fontFamily: 'Geist Mono' }} />
+                <PolarRadiusAxis angle={30} domain={[0, 3]} tick={{ fill: chart.muted, fontSize: 10 }} />
                 <Radar
                   name="Mastery Level"
                   dataKey="level"
-                  stroke="#c8f135"
+                  stroke={chart.accent}
                   fill="url(#radarDream)"
                   fillOpacity={0.6}
                 />
@@ -158,23 +173,23 @@ export const Analytics: React.FC = () => {
                 <AreaChart data={areaChartData}>
                   <defs>
                     <linearGradient id="scoreStroke" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stopColor="#c8f135" />
-                      <stop offset="100%" stopColor="#c8f135" />
+                      <stop offset="0%" stopColor={chart.accent} />
+                      <stop offset="100%" stopColor={chart.accent} />
                     </linearGradient>
                     <linearGradient id="scoreGlow" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#c8f135" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#c8f135" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor={chart.accent} stopOpacity={0.28} />
+                      <stop offset="95%" stopColor={chart.accent} stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                  <XAxis dataKey="attemptNum" tick={{ fill: '#9a93b8', fontSize: 10 }} />
-                  <YAxis domain={[0, 100]} tick={{ fill: '#9a93b8', fontSize: 10 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                  <XAxis dataKey="attemptNum" tick={{ fill: chart.muted, fontSize: 10 }} />
+                  <YAxis domain={[0, 100]} tick={{ fill: chart.muted, fontSize: 10 }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: 'rgba(13, 16, 15, 0.95)',
-                      borderColor: 'rgba(255, 255, 255, 0.1)',
+                      backgroundColor: chart.tooltipBg,
+                      borderColor: chart.tooltipBorder,
                       borderRadius: '6px',
-                      color: '#fff',
+                      color: chart.tooltipText,
                       fontSize: '12px',
                     }}
                   />
@@ -241,12 +256,17 @@ export const Analytics: React.FC = () => {
                         })}
                       </td>
                       <td className="py-3 px-3 font-semibold text-white">{attempt.topic}</td>
-                      <td className="py-3 px-3 text-slate-400">Level {attempt.previousLevel}</td>
+                      <td className="py-3 px-3 text-slate-400">{attempt.previousLevel ? `Level ${attempt.previousLevel}` : '—'}</td>
                       <td className="py-3 px-3 font-bold text-sky-400">{attempt.score} / 100</td>
                       <td className="py-3 px-3">
-                        <span className="clean-badge bg-sky-500/10 text-sky-400 border-sky-500/30 text-[11px]">
-                          Level {attempt.newLevel}
-                        </span>
+                        {attempt.newLevel ? (
+                          <span className="clean-badge bg-sky-500/10 text-sky-400 border-sky-500/30 text-[11px]">
+                            Level {attempt.newLevel}
+                          </span>
+                        ) : (
+                          // Daily challenge and interview sessions don't change a topic's level
+                          <span className="clean-badge bg-white/[0.03] text-slate-400 border-white/10 text-[11px]">Mixed</span>
+                        )}
                       </td>
                     </tr>
                   ))}

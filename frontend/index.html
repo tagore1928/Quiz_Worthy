@@ -11,6 +11,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+    <script>
+      // Apply saved appearance settings before the app renders (no colour flash)
+      try {
+        var d = document.documentElement, t = localStorage.getItem('qw-theme');
+        d.dataset.theme = t === 'dark' || t === 'light' ? t : 'lime';
+        if (localStorage.getItem('qw-text-size') === 'large') d.dataset.text = 'large';
+        if (localStorage.getItem('qw-reduce-motion') === 'true') d.dataset.motion = 'reduce';
+      } catch (e) {}
+    </script>
   </head>
   <body class="bg-ink text-slate-100 min-h-screen font-sans antialiased">
     <div id="root"></div>

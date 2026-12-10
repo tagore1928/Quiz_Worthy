@@ -68,13 +68,20 @@ export interface QuizResult {
 }
 
 // Saves a finished quiz: XP, topic level, attempt log, today's activity and streak.
-export const recordQuizResult = async (uid: string, result: QuizResult): Promise<void> => {
+// Mixed sessions (daily challenge, interview mode) pass updateLevel: false so no
+// single topic's level changes.
+export const recordQuizResult = async (
+  uid: string,
+  result: QuizResult,
+  options: { updateLevel?: boolean } = {}
+): Promise<void> => {
   const today = getISTDateKey();
   const now = new Date().toISOString();
+  const updateLevel = options.updateLevel ?? true;
 
   await updateDoc(doc(db, 'users', uid), {
     xp: increment(result.score),
-    [`topicLevels.${result.topic}`]: result.newLevel,
+    ...(updateLevel ? { [`topicLevels.${result.topic}`]: result.newLevel } : {}),
   });
 
   await addDoc(collection(db, 'users', uid, 'quiz_attempts'), { ...result, timestamp: now });

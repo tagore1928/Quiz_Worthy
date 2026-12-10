@@ -11,9 +11,12 @@ import {
   Flame,
   Zap,
   Menu,
-  X
+  X,
+  CalendarCheck,
+  Timer,
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
+import { AppearanceMenu } from './AppearanceMenu';
 
 export const Navbar: React.FC = () => {
   const location = useLocation();
@@ -29,15 +32,18 @@ export const Navbar: React.FC = () => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
+  // Profile is reached from the avatar on desktop, so it's listed only in the mobile menu
   const navLinks = [
-    { name: 'Home', path: '/', icon: Home },
-    { name: 'Profile', path: '/profile', icon: UserIcon },
-    { name: 'Analytics', path: '/analytics', icon: BarChart3 },
-    { name: 'Leaderboard', path: '/leaderboard', icon: Trophy },
+    { name: 'Home', path: '/', icon: Home, desktop: true },
+    { name: 'Daily', path: '/daily', icon: CalendarCheck, desktop: true },
+    { name: 'Interview', path: '/interview', icon: Timer, desktop: true },
+    { name: 'Analytics', path: '/analytics', icon: BarChart3, desktop: true },
+    { name: 'Leaderboard', path: '/leaderboard', icon: Trophy, desktop: true },
+    { name: 'Profile', path: '/profile', icon: UserIcon, desktop: false },
   ];
 
   if (userProfile?.role === 'admin') {
-    navLinks.push({ name: 'Admin', path: '/admin', icon: ShieldAlert });
+    navLinks.push({ name: 'Admin', path: '/admin', icon: ShieldAlert, desktop: true });
   }
 
   const handleLogoutConfirm = async () => {
@@ -53,8 +59,10 @@ export const Navbar: React.FC = () => {
     }
   };
 
-  // No navigation during a quiz; the quiz page has its own exit control
-  if (location.pathname.startsWith('/quiz/')) {
+  // No navigation on auth pages or during a quiz session; those pages have their own controls
+  const isAuthPage = ['/login', '/register', '/signup'].includes(location.pathname);
+  const inSession = ['/quiz/', '/daily/play', '/interview/play'].some((p) => location.pathname.startsWith(p));
+  if (isAuthPage || inSession) {
     return null;
   }
 
@@ -73,8 +81,8 @@ export const Navbar: React.FC = () => {
             </Link>
 
             {/* Desktop Navigation Links */}
-            <div className="hidden md:flex items-center gap-0.5 p-1 rounded-lg border border-white/[0.06] bg-white/[0.02]">
-              {navLinks.map((link) => {
+            <div className="hidden lg:flex items-center gap-0.5 p-1 rounded-lg border border-white/[0.06] bg-white/[0.02]">
+              {navLinks.filter((link) => link.desktop).map((link) => {
                 const isActive = location.pathname === link.path;
                 return (
                   <Link
@@ -87,7 +95,7 @@ export const Navbar: React.FC = () => {
                     }`}
                   >
                     {isActive && (
-                      <span className="absolute left-1/2 -bottom-[5px] -translate-x-1/2 w-4 h-px bg-sky-400 shadow-[0_0_8px_rgba(200,241,53,0.9)]" />
+                      <span className="absolute left-1/2 -bottom-[5px] -translate-x-1/2 w-4 h-px bg-sky-400 shadow-[0_0_8px_rgb(var(--c-glow)/0.9)]" />
                     )}
                     {link.name}
                   </Link>
@@ -97,7 +105,8 @@ export const Navbar: React.FC = () => {
 
             {/* User Profile & Actions */}
             {userProfile ? (
-              <div className="hidden md:flex items-center gap-2">
+              <div className="hidden lg:flex items-center gap-2">
+                <AppearanceMenu />
                 <div className="flex items-center gap-3 px-2.5 py-1 rounded-md border border-white/[0.06] font-mono text-xs">
                   <div className="flex items-center gap-1 text-amber-400" title="Current Streak">
                     <Flame className="w-3.5 h-3.5" />
@@ -132,7 +141,8 @@ export const Navbar: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="hidden md:flex items-center gap-2">
+              <div className="hidden lg:flex items-center gap-2">
+                <AppearanceMenu />
                 <Link
                   to="/login"
                   className="px-3 py-1.5 rounded-md text-[13px] text-slate-300 hover:text-white transition"
@@ -151,7 +161,7 @@ export const Navbar: React.FC = () => {
             {/* Mobile menu trigger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 -mr-2 text-slate-300 hover:text-white"
+              className="lg:hidden p-2 -mr-2 text-slate-300 hover:text-white"
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -161,7 +171,7 @@ export const Navbar: React.FC = () => {
 
         {/* Mobile Dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/[0.06] px-4 pt-2 pb-4 space-y-1 animate-fade-in">
+          <div className="lg:hidden border-t border-white/[0.06] px-4 pt-2 pb-4 space-y-1 animate-fade-in max-h-[calc(100vh-3.5rem)] overflow-y-auto">
             {navLinks.map((link) => {
               const Icon = link.icon;
               const isActive = location.pathname === link.path;
@@ -181,6 +191,10 @@ export const Navbar: React.FC = () => {
                 </Link>
               );
             })}
+
+            <div className="pt-2">
+              <AppearanceMenu inline />
+            </div>
 
             {userProfile && (
               <button

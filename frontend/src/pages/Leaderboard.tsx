@@ -124,7 +124,7 @@ export const Leaderboard: React.FC = () => {
 
               {/* 1st Place */}
               {topThree[0] && (
-                <div className="clean-glass-card p-7 text-center space-y-3 order-1 md:order-2 border-sky-400/40 shadow-[0_0_60px_-25px_rgba(200,241,53,0.6)] md:-translate-y-3">
+                <div className="clean-glass-card p-7 text-center space-y-3 order-1 md:order-2 border-sky-400/40 shadow-[0_0_60px_-25px_rgb(var(--c-glow)/0.6)] md:-translate-y-3">
                   <div className="w-12 h-12 mx-auto rounded-lg bg-sky-400 text-ink flex items-center justify-center font-mono font-semibold text-lg">
                     1
                   </div>

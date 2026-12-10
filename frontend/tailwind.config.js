@@ -1,51 +1,15 @@
 /** @type {import('tailwindcss').Config} */
 
-// "Graphite / Signal" palette. Components are written against Tailwind's
-// slate / sky / amber scales, so redefining those scales re-themes the app:
-//   slate -> graphite (green-tinted near-black neutrals)
-//   sky   -> signal (acid lime, the single accent colour)
-//   amber -> ember (warm orange for streaks and XP)
-const graphite = {
-  50: '#f3f4f3',
-  100: '#e6e8e6',
-  200: '#cdd1ce',
-  300: '#a8aea9',
-  400: '#808781',
-  500: '#5f6661',
-  600: '#454b47',
-  700: '#2f3431',
-  800: '#1e2220',
-  900: '#131614',
-  950: '#0a0c0b',
-};
-
-const signal = {
-  50: '#f9ffe6',
-  100: '#f0ffc4',
-  200: '#e3fd8f',
-  300: '#d5f75a',
-  400: '#c8f135',
-  500: '#acd617',
-  600: '#86a80c',
-  700: '#66800e',
-  800: '#516512',
-  900: '#435514',
-  950: '#232f04',
-};
-
-const ember = {
-  50: '#fff6ed',
-  100: '#ffead4',
-  200: '#ffd1a8',
-  300: '#ffb070',
-  400: '#ff9447',
-  500: '#fb7a1f',
-  600: '#e05f0f',
-  700: '#b9470f',
-  800: '#933914',
-  900: '#773114',
-  950: '#401608',
-};
+// Colours come from CSS variables (see src/index.css) so the app can switch
+// between the Lime, Dark and Light themes at runtime. Components are written
+// against Tailwind's slate / sky / amber / emerald / rose scales:
+//   slate -> neutrals (inverted in Light mode)
+//   sky   -> the single accent colour
+//   amber -> streaks and XP
+const STOPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
+const themed = (name) =>
+  Object.fromEntries(STOPS.map((stop) => [stop, `rgb(var(--c-${name}-${stop}) / <alpha-value>)`]));
+const single = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
 
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
@@ -53,26 +17,32 @@ export default {
   theme: {
     extend: {
       colors: {
-        slate: graphite,
-        sky: signal,
-        amber: ember,
-        brand: signal,
-        ink: '#070908',
+        slate: themed('slate'),
+        sky: themed('sky'),
+        amber: themed('amber'),
+        emerald: themed('emerald'),
+        rose: themed('rose'),
+        brand: themed('sky'),
+        // "white" is the high-contrast foreground: white in Lime/Dark, near-black in Light
+        white: single('white'),
+        ink: single('ink'),
+        panel: single('panel'),
+        glow: single('glow'),
         surface: {
-          base: '#070908',
-          card: '#0d100f',
-          elevated: '#131614',
-          border: '#1e2220',
+          base: single('ink'),
+          card: single('panel'),
+          elevated: single('slate-900'),
+          border: single('slate-800'),
         },
         // Legacy aliases still used by the Admin page
         cyber: {
-          bg: '#070908',
-          darkCard: '#0d100f',
-          cyan: '#c8f135',
-          magenta: '#ff9447',
-          purple: '#c8f135',
-          yellow: '#ff9447',
-          neonGreen: '#34d399',
+          bg: single('ink'),
+          darkCard: single('panel'),
+          cyan: single('sky-400'),
+          magenta: single('amber-400'),
+          purple: single('sky-400'),
+          yellow: single('amber-400'),
+          neonGreen: single('emerald-400'),
         },
       },
       fontFamily: {
@@ -87,10 +57,10 @@ export default {
       },
       boxShadow: {
         subtle: '0 1px 2px 0 rgba(0, 0, 0, 0.4)',
-        card: '0 1px 0 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.8)',
+        card: '0 1px 0 0 rgb(var(--c-white) / 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.8)',
         elevated: '0 24px 64px -24px rgba(0, 0, 0, 0.9)',
         glass: '0 8px 32px 0 rgba(0, 0, 0, 0.6)',
-        signal: '0 0 0 1px rgba(200, 241, 53, 0.35), 0 8px 28px -10px rgba(200, 241, 53, 0.45)',
+        signal: '0 0 0 1px rgb(var(--c-glow) / 0.35), 0 8px 28px -10px rgb(var(--c-glow) / 0.45)',
       },
       backdropBlur: {
         xs: '2px',
