@@ -196,7 +196,7 @@ export const Navbar: React.FC = () => {
               <AppearanceMenu inline />
             </div>
 
-            {userProfile && (
+            {userProfile ? (
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
@@ -207,6 +207,23 @@ export const Navbar: React.FC = () => {
                 <LogOut className="w-4 h-4" />
                 <span>Log out</span>
               </button>
+            ) : (
+              <div className="flex gap-2 pt-2">
+                <Link
+                  to="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 py-2 text-center rounded-md border border-white/10 text-sm text-slate-200 hover:bg-white/[0.04] transition"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 py-2 text-center rounded-md bg-sky-400 hover:bg-sky-300 text-ink text-sm font-medium transition"
+                >
+                  Get started
+                </Link>
+              </div>
             )}
           </div>
         )}

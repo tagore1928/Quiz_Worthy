@@ -1,12 +1,105 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quiz Worthy - Master Your Tech Skills</title>
-    <meta name="theme-color" content="#070908" />
-    <meta name="description" content="Quiz Worthy - Technical interview and computer science assessment platform." />
+    <title>Quiz Worthy | AI Technical Interview &amp; CS Quiz Practice</title>
+    <meta name="theme-color" content="#f4f5f0" />
+    <meta name="description" content="Practice AI technical interview quizzes across 10 CS topics with adaptive levels, 15-minute mock interviews, daily challenges, and instant explanations." />
+    <link rel="canonical" href="https://quizworthy-nine.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://quizworthy-nine.vercel.app/" />
+    <meta property="og:title" content="Quiz Worthy | AI Technical Interview &amp; CS Quiz Practice" />
+    <meta property="og:description" content="Practice AI technical interview quizzes across 10 CS topics with adaptive levels, 15-minute mock interviews, daily challenges, and instant explanations." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Quiz Worthy | AI Technical Interview &amp; CS Quiz Practice" />
+    <meta name="twitter:description" content="Practice AI technical interview quizzes across 10 CS topics with adaptive levels, 15-minute mock interviews, daily challenges, and instant explanations." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "@id": "https://quizworthy-nine.vercel.app/#webapp",
+            "name": "Quiz Worthy",
+            "url": "https://quizworthy-nine.vercel.app/",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web",
+            "inLanguage": "en",
+            "description": "Quiz Worthy is an AI-powered technical interview practice and computer science assessment platform featuring adaptive quizzes across 10 CS topics, daily challenges, timed 15-minute mock interviews, and mastery analytics.",
+            "featureList": [
+              "10-question adaptive quizzes across 10 core Computer Science topics",
+              "100 curated offline fallback questions",
+              "Daily subtopic challenge with 3 Easy, 4 Medium, and 3 Hard questions",
+              "15-minute timed mock interviews across 5 topics",
+              "Question bookmarking, 365-day activity heatmap, and institution leaderboards"
+            ],
+            "publisher": {
+              "@id": "https://quizworthy-nine.vercel.app/#organization"
+            }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://quizworthy-nine.vercel.app/#organization",
+            "name": "Quiz Worthy",
+            "url": "https://quizworthy-nine.vercel.app/",
+            "logo": "https://quizworthy-nine.vercel.app/favicon.svg",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Hyderabad",
+              "addressCountry": "IN"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://quizworthy-nine.vercel.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is Quiz Worthy and who should use it?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Quiz Worthy is a web-based technical interview practice platform for computer science students, university learners, and software engineering candidates. It delivers 10-question multiple-choice quizzes across 10 core subjects—including DSA, Operating Systems, DBMS, and Python—combining AI question generation with instant explanations, timed mock interviews, and mastery tracking."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does adaptive difficulty work on Quiz Worthy?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Quiz Worthy tracks your mastery level from Level 1 (Beginner) to Level 3 (Advanced) for each topic. After finishing a 10-question quiz, scoring 0–40% sets your next level to 1, scoring 41–70% sets level 2, and scoring 71–100% advances you to level 3 automatically."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What happens if AI quiz generation is temporarily unavailable?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Quiz Worthy routes standard topic quizzes through an AI pipeline that falls back across two Groq models before using a built-in bank of 100 curated offline questions (10 per built-in topic). When served from the backup bank, the quiz displays an Offline set badge so practice continues uninterrupted."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do Daily Challenges and Timed Mock Interviews differ from regular quizzes?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Standard topic quizzes generate 10 questions on one subject at your current adaptive level. Daily Challenges create a shared 10-question subtopic quiz each day in IST with 3 Easy, 4 Medium, and 3 Hard questions, while Timed Interviews test 15 mixed questions across 5 topics in 15 minutes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I save tricky questions and track my study consistency?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. You can bookmark up to 10 questions during quizzes, Daily Challenges, or Timed Interviews and revise them later with hidden answers in your Profile or Bookmarks page. Quiz Worthy also tracks XP, daily task checklists, Silver and Gold badges, institution leaderboards, and a 365-day activity heatmap."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +108,7 @@
       // Apply saved appearance settings before the app renders (no colour flash)
       try {
         var d = document.documentElement, t = localStorage.getItem('qw-theme');
-        d.dataset.theme = t === 'dark' || t === 'light' ? t : 'lime';
+        d.dataset.theme = t === 'lime' || t === 'dark' ? t : 'light';
         if (localStorage.getItem('qw-text-size') === 'large') d.dataset.text = 'large';
         if (localStorage.getItem('qw-reduce-motion') === 'true') d.dataset.motion = 'reduce';
       } catch (e) {}

@@ -59,9 +59,9 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   return <>{children}</>;
 };
 
-// Root index routing handler
+// Root index routing handler: always show Home first; actions require sign-in
 const RootRoute: React.FC = () => {
-  const { currentUser, loading } = useAuth();
+  const { loading } = useAuth();
 
   if (loading) {
     return (
@@ -69,17 +69,7 @@ const RootRoute: React.FC = () => {
     );
   }
 
-  if (currentUser) {
-    return <Home />;
-  }
-
-  const hasVisited = localStorage.getItem('quizworthy_visited');
-  if (!hasVisited) {
-    localStorage.setItem('quizworthy_visited', 'true');
-    return <Navigate to="/register" replace />;
-  }
-
-  return <Navigate to="/login" replace />;
+  return <Home />;
 };
 
 export const App: React.FC = () => {

@@ -31,6 +31,7 @@ import {
   CalendarCheck,
   Timer,
   Bookmark,
+  Lock,
 } from 'lucide-react';
 
 interface TopicCardItem {
@@ -76,6 +77,8 @@ const formatAttemptDate = (iso: string) =>
 
 export const Home: React.FC = () => {
   const { userProfile } = useAuth();
+  const isAuthenticated = Boolean(userProfile);
+  const authGatePath = '/register';
   const [customTopics, setCustomTopics] = useState<TopicCardItem[]>([]);
   const [attempts, setAttempts] = useState<QuizAttempt[]>([]);
   const [activeDays, setActiveDays] = useState<Set<string>>(new Set());
@@ -94,8 +97,12 @@ export const Home: React.FC = () => {
   }, [userProfile?.uid]);
 
   useEffect(() => {
-    fetchCustomTopics();
-  }, []);
+    if (userProfile?.uid) {
+      fetchCustomTopics();
+    } else {
+      setCustomTopics([]);
+    }
+  }, [userProfile?.uid]);
 
   useEffect(() => {
     if (userProfile?.uid) fetchHistory(userProfile.uid);
@@ -211,32 +218,58 @@ export const Home: React.FC = () => {
         <div className="space-y-6">
           <span className="eyebrow">{todayLabel}</span>
           <h1 className="text-4xl sm:text-6xl font-semibold leading-[0.98] text-white">
-            <span className="text-slate-500">Welcome back,</span>
-            <br />
-            {userProfile?.name}.
+            {isAuthenticated ? (
+              <>
+                <span className="text-slate-500">Welcome back,</span>
+                <br />
+                {userProfile?.name}.
+              </>
+            ) : (
+              <>
+                <span className="text-slate-500">Welcome to</span>
+                <br />
+                Quiz Worthy.
+              </>
+            )}
           </h1>
           <p className="text-[15px] text-slate-400 leading-relaxed max-w-lg">
             Practice real technical interview questions across core computer science topics, with an explanation
             for every answer and difficulty that adapts to you.
           </p>
 
-          {recommended && (
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link to={`/quiz/${encodeURIComponent(recommended.name)}`} className="clean-button-primary w-auto px-5">
-                <span>Practice {recommended.name}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <a href="#topics" className="clean-button-secondary w-auto px-5">
-                Browse all topics
-              </a>
-            </div>
-          )}
-          {recommended && (
-            <p className="flex items-center gap-2 text-xs text-slate-500">
-              <Target className="w-3.5 h-3.5 text-sky-400" />
-              Suggested because it's one of your lowest-level topics
-              {lastAttemptByTopic[recommended.name] ? '' : ' and you haven\'t practised it yet'}.
-            </p>
+          {isAuthenticated && recommended ? (
+            <>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link to={`/quiz/${encodeURIComponent(recommended.name)}`} className="clean-button-primary w-auto px-5">
+                  <span>Practice {recommended.name}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <a href="#topics" className="clean-button-secondary w-auto px-5">
+                  Browse all topics
+                </a>
+              </div>
+              <p className="flex items-center gap-2 text-xs text-slate-500">
+                <Target className="w-3.5 h-3.5 text-sky-400" />
+                Suggested because it's one of your lowest-level topics
+                {lastAttemptByTopic[recommended.name] ? '' : ' and you haven\'t practised it yet'}.
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link to="/register" className="clean-button-primary w-auto px-5">
+                  <span>Create free account</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link to="/login" className="clean-button-secondary w-auto px-5">
+                  Sign in
+                </Link>
+              </div>
+              <p className="flex items-center gap-2 text-xs text-slate-500">
+                <Lock className="w-3.5 h-3.5 text-sky-400" />
+                Register and sign in to start quizzes, daily challenges, and track your mastery.
+              </p>
+            </>
           )}
         </div>
 
@@ -244,7 +277,9 @@ export const Home: React.FC = () => {
         <div className="auth-glass-card p-5">
           <div className="flex items-center justify-between pb-4 border-b border-white/[0.06]">
             <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">Your status</span>
-            <span className="font-mono text-[11px] text-slate-500">{activeThisWeek}/7 active this week</span>
+            <span className="font-mono text-[11px] text-slate-500">
+              {isAuthenticated ? `${activeThisWeek}/7 active this week` : 'Sign in to track'}
+            </span>
           </div>
           <dl className="grid grid-cols-2">
             {readouts.map((r, i) => {
@@ -282,7 +317,7 @@ export const Home: React.FC = () => {
 
       {/* Practice modes */}
       <section className="grid sm:grid-cols-3 gap-3">
-        <Link to="/daily" className="clean-glass-card clean-glass-card-hover p-5 flex flex-col gap-4 group">
+        <Link to={isAuthenticated ? '/daily' : authGatePath} className="clean-glass-card clean-glass-card-hover p-5 flex flex-col gap-4 group">
           <div className="flex items-center justify-between">
             <span className="w-10 h-10 rounded-lg border border-white/[0.08] flex items-center justify-center text-sky-400">
               <CalendarCheck className="w-[18px] h-[18px]" />
@@ -303,11 +338,19 @@ export const Home: React.FC = () => {
                 : 'Same 10 questions for everyone today, on one focused subtopic.'}
             </p>
           </div>
-          <span className="flex items-center gap-1 text-xs text-slate-400 group-hover:text-sky-400 transition-colors">
-            {daily?.mine ? "See today's leaderboard" : 'Play today'} <ArrowRight className="w-3.5 h-3.5" />
+          <span className="flex items-center gap-1.5 text-xs text-slate-400 group-hover:text-sky-400 transition-colors">
+            {isAuthenticated ? (
+              <>
+                {daily?.mine ? "See today's leaderboard" : 'Play today'} <ArrowRight className="w-3.5 h-3.5" />
+              </>
+            ) : (
+              <>
+                <Lock className="w-3.5 h-3.5" /> Sign in to unlock
+              </>
+            )}
           </span>
         </Link>
-        <Link to="/interview" className="clean-glass-card clean-glass-card-hover p-5 flex flex-col gap-4 group">
+        <Link to={isAuthenticated ? '/interview' : authGatePath} className="clean-glass-card clean-glass-card-hover p-5 flex flex-col gap-4 group">
           <span className="w-10 h-10 rounded-lg border border-white/[0.08] flex items-center justify-center text-sky-400">
             <Timer className="w-[18px] h-[18px]" />
           </span>
@@ -315,11 +358,19 @@ export const Home: React.FC = () => {
             <h3 className="text-base font-medium text-white">Timed interview</h3>
             <p className="text-[13px] text-slate-500 leading-relaxed">15 mixed-topic questions in 15 minutes, with a weak-area report.</p>
           </div>
-          <span className="flex items-center gap-1 text-xs text-slate-400 group-hover:text-sky-400 transition-colors">
-            Start a mock interview <ArrowRight className="w-3.5 h-3.5" />
+          <span className="flex items-center gap-1.5 text-xs text-slate-400 group-hover:text-sky-400 transition-colors">
+            {isAuthenticated ? (
+              <>
+                Start a mock interview <ArrowRight className="w-3.5 h-3.5" />
+              </>
+            ) : (
+              <>
+                <Lock className="w-3.5 h-3.5" /> Sign in to unlock
+              </>
+            )}
           </span>
         </Link>
-        <Link to="/bookmarks" className="clean-glass-card clean-glass-card-hover p-5 flex flex-col gap-4 group">
+        <Link to={isAuthenticated ? '/bookmarks' : authGatePath} className="clean-glass-card clean-glass-card-hover p-5 flex flex-col gap-4 group">
           <div className="flex items-center justify-between">
             <span className="w-10 h-10 rounded-lg border border-white/[0.08] flex items-center justify-center text-sky-400">
               <Bookmark className="w-[18px] h-[18px]" />
@@ -334,8 +385,16 @@ export const Home: React.FC = () => {
               {bookmarks.length ? 'Revise the tricky questions you saved.' : 'Save tricky questions while you practise.'}
             </p>
           </div>
-          <span className="flex items-center gap-1 text-xs text-slate-400 group-hover:text-sky-400 transition-colors">
-            Revise <ArrowRight className="w-3.5 h-3.5" />
+          <span className="flex items-center gap-1.5 text-xs text-slate-400 group-hover:text-sky-400 transition-colors">
+            {isAuthenticated ? (
+              <>
+                Revise <ArrowRight className="w-3.5 h-3.5" />
+              </>
+            ) : (
+              <>
+                <Lock className="w-3.5 h-3.5" /> Sign in to unlock
+              </>
+            )}
           </span>
         </Link>
       </section>
@@ -348,8 +407,8 @@ export const Home: React.FC = () => {
               <h2 className="text-lg font-semibold text-white">Topic mastery</h2>
               <p className="text-xs text-slate-500">Each topic's level comes from your last score: 0–40% Beginner, 41–70% Intermediate, 71–100% Advanced.</p>
             </div>
-            <Link to="/analytics" className="text-xs text-slate-400 hover:text-sky-400 transition-colors whitespace-nowrap">
-              Analytics →
+            <Link to={isAuthenticated ? '/analytics' : authGatePath} className="text-xs text-slate-400 hover:text-sky-400 transition-colors whitespace-nowrap">
+              {isAuthenticated ? 'Analytics →' : 'Sign in for analytics →'}
             </Link>
           </div>
           <div className="flex h-2.5 rounded-[2px] overflow-hidden bg-white/[0.05]" aria-hidden="true">
@@ -366,11 +425,12 @@ export const Home: React.FC = () => {
               <button
                 key={i}
                 type="button"
+                disabled={!isAuthenticated}
                 onClick={() => {
                   setFilter((i + 1) as LevelFilter);
                   document.getElementById('topics')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="text-left p-3 rounded-lg border border-white/[0.06] hover:border-sky-400/30 transition-colors"
+                className="text-left p-3 rounded-lg border border-white/[0.06] hover:border-sky-400/30 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <dt className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-wider text-slate-500">
                   <span className={`w-2 h-2 rounded-[1px] ${i === 0 ? 'bg-slate-500' : i === 1 ? 'bg-sky-400/50' : 'bg-sky-400'}`} />
@@ -433,9 +493,10 @@ export const Home: React.FC = () => {
                   key={String(f.key)}
                   type="button"
                   role="tab"
+                  disabled={!isAuthenticated}
                   aria-selected={filter === f.key}
                   onClick={() => setFilter(f.key)}
-                  className={`px-3 py-1 rounded-md text-xs transition-colors ${
+                  className={`px-3 py-1 rounded-md text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                     filter === f.key ? 'bg-white/[0.08] text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -448,10 +509,11 @@ export const Home: React.FC = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none" />
               <input
                 type="search"
+                disabled={!isAuthenticated}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search topics"
-                className="clean-input py-1.5 pl-8 text-xs sm:w-48"
+                placeholder={isAuthenticated ? 'Search topics' : 'Sign in to search'}
+                className="clean-input py-1.5 pl-8 text-xs sm:w-48 disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </label>
           </div>
@@ -482,9 +544,9 @@ export const Home: React.FC = () => {
               return (
                 <Link
                   key={topic.id}
-                  to={`/quiz/${encodeURIComponent(topic.name)}`}
+                  to={isAuthenticated ? `/quiz/${encodeURIComponent(topic.name)}` : authGatePath}
                   className={`clean-glass-card clean-glass-card-hover p-5 flex flex-col gap-6 group animate-fade-in ${
-                    isRecommended ? 'border-sky-400/30' : ''
+                    isRecommended && isAuthenticated ? 'border-sky-400/30' : ''
                   }`}
                   style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}
                 >
@@ -492,7 +554,7 @@ export const Home: React.FC = () => {
                     <div className="w-10 h-10 rounded-lg border border-white/[0.08] bg-white/[0.02] flex items-center justify-center text-slate-300 group-hover:text-sky-400 group-hover:border-sky-400/40 transition-colors">
                       <Icon className="w-[18px] h-[18px]" />
                     </div>
-                    {isRecommended ? (
+                    {isRecommended && isAuthenticated ? (
                       <span className="clean-badge bg-sky-500/10 text-sky-400 border-sky-400/30">Suggested</span>
                     ) : (
                       <span className="font-mono text-xs text-slate-600 group-hover:text-slate-400 transition-colors">
@@ -514,9 +576,17 @@ export const Home: React.FC = () => {
                       </span>
                     </div>
                     <span className="flex items-center gap-1 text-xs text-slate-400 group-hover:text-sky-400 transition-colors">
-                      {last ? <span className="font-mono text-slate-500 mr-1">Last {last.score}</span> : null}
-                      Start
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                      {isAuthenticated ? (
+                        <>
+                          {last ? <span className="font-mono text-slate-500 mr-1">Last {last.score}</span> : null}
+                          Start
+                          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="w-3.5 h-3.5" /> Sign in to start
+                        </>
+                      )}
                     </span>
                   </div>
                 </Link>

@@ -4,9 +4,9 @@ export type ThemeName = 'lime' | 'dark' | 'light';
 export type TextSize = 'normal' | 'large';
 
 export const THEMES: { id: ThemeName; label: string; description: string }[] = [
+  { id: 'light', label: 'Light', description: 'Pale, easy on bright screens' },
   { id: 'lime', label: 'Lime', description: 'Graphite with a lime accent' },
   { id: 'dark', label: 'Dark', description: 'Pure black, monochrome' },
-  { id: 'light', label: 'Light', description: 'Pale, easy on bright screens' },
 ];
 
 // Storage keys are also read by the inline script in index.html, which applies
@@ -43,7 +43,7 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setTheme] = useState<ThemeName>(() => {
     const saved = read(KEYS.theme);
-    return saved === 'dark' || saved === 'light' ? saved : 'lime';
+    return saved === 'lime' || saved === 'dark' ? saved : 'light';
   });
   const [textSize, setTextSize] = useState<TextSize>(() => (read(KEYS.text) === 'large' ? 'large' : 'normal'));
   const [reduceMotion, setReduceMotion] = useState<boolean>(() => read(KEYS.motion) === 'true');
