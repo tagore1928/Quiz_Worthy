@@ -316,7 +316,8 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Practice modes */}
-      <section className="grid sm:grid-cols-3 gap-3">
+      <section aria-labelledby="practice-modes-heading" className="grid sm:grid-cols-3 gap-3">
+        <h2 id="practice-modes-heading" className="sr-only">Practice modes</h2>
         <Link to={isAuthenticated ? '/daily' : authGatePath} className="clean-glass-card clean-glass-card-hover p-5 flex flex-col gap-4 group">
           <div className="flex items-center justify-between">
             <span className="w-10 h-10 rounded-lg border border-white/[0.08] flex items-center justify-center text-sky-400">
